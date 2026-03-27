@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Enter Student</h2>
+
+<input id="name" placeholder="Name"><br><br>
+<input id="age" placeholder="Age"><br><br>
+<input id="dept" placeholder="Department"><br><br>
+
+<button onclick="goNext()">Next</button>
+
+<script>
+function goNext() {
+    fetch("/add", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            name: document.getElementById("name").value,
+            age: document.getElementById("age").value,
+            dept: document.getElementById("dept").value
+        })
+    })
+    .then(() => {
+        window.location.href = "/students_page";
+    });
+}
+</script>
+
+</body>
+</html>

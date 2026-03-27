@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student List</title>
+</head>
+<body>
+
+<h2>Student List</h2>
+
+<table border="1">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Age</th>
+        <th>Dept</th>
+    </tr>
+    <tbody id="tableBody"></tbody>
+</table>
+
+<br>
+
+<h3>Add More</h3>
+<input id="name" placeholder="Name">
+<input id="age" placeholder="Age">
+<input id="dept" placeholder="Dept">
+<button onclick="addStudent()">Add</button>
+
+<p id="message" style="color: red;"></p>
+
+<script>
+function loadStudents() {
+    fetch("/students")
+    .then(res => res.json())
+    .then(data => {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+        if (!data || data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4">No students found</td></tr>`;
+            return;
+        }
+        data.forEach(student => {
+            tbody.innerHTML += `<tr>
+                <td>${student[0]}</td>
+                <td>${student[1]}</td>
+                <td>${student[2]}</td>
+                <td>${student[3]}</td>
+            </tr>`;
+        });
+    })
+    .catch(err => console.log("Error fetching students:", err));
+}
+
+function addStudent() {
+    const name = document.getElementById("name").value.trim();
+    const age = document.getElementById("age").value.trim();
+    const dept = document.getElementById("dept").value.trim();
+    const msg = document.getElementById("message");
+    msg.textContent = "";
+
+    if (!name || !age || !dept) {
+        msg.textContent = "Please fill all fields";
+        return;
+    }
+
+    fetch("/add", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ name, age, dept })
+    })
+    .then(res => res.json().then(data => ({status: res.status, body: data})))
+    .then(obj => {
+        msg.textContent = obj.body.message;
+        if (obj.status === 200) {
+            document.getElementById("name").value = "";
+            document.getElementById("age").value = "";
+            document.getElementById("dept").value = "";
+            loadStudents(); // Refresh table after add
+        }
+    })
+    .catch(err => msg.textContent = "Error connecting to server");
+}
+
+window.onload = loadStudents; // Load table when page opens
+</script>
+
+</body>
+</html>
